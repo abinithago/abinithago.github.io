@@ -43,8 +43,6 @@
       font-size: 21px; letter-spacing: -0.025em; line-height: 1; color: var(--fg);
     }
     .hdr-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
-    .hdr-stats { display: flex; gap: 16px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .hdr-stats strong { color: var(--fg); font-weight: 400; }
 
     /* ---- Layout ---- */
     .app { display: flex; height: calc(100% - var(--hdr-h)); }
@@ -129,7 +127,52 @@
     .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .side-meta { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
 
+    .side-meta { align-items: center; }
+    .count-wrap { display: inline-flex; align-items: center; gap: 8px; }
+
+    .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .filter { position: relative; min-width: 0; }
+    .filter select {
+      appearance: none; -webkit-appearance: none; width: 100%; height: 32px;
+      padding: 0 28px 0 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--bg); color: var(--muted); font: 12.5px/1 var(--f-body);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+      transition: border-color var(--tr), color var(--tr), background-color var(--tr), box-shadow var(--tr);
+    }
+    .filter select:hover { border-color: var(--faint); color: var(--fg); }
+    .filter select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .filter select.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .filter select option { color: var(--fg); background: var(--surface); font-weight: 400; }
+    .filter svg { position: absolute; right: 10px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+    .filter select.on + svg { color: var(--accent); }
+    .filter-clear {
+      font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--wing);
+      background: none; border: 0; padding: 0; cursor: pointer;
+      text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--wing) 40%, transparent);
+    }
+    .filter-clear:hover { text-decoration-color: currentColor; }
+    .view-toggle { display: inline-flex; gap: 2px; }
+    .view-btn {
+      font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--faint);
+      background: none; border: 0; padding: 3px 7px; border-radius: 999px; cursor: pointer;
+      transition: color var(--tr), background-color var(--tr);
+    }
+    .view-btn:hover { color: var(--fg); }
+    .view-btn[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+
     .species-list { flex: 1 1 auto; overflow-y: auto; padding: 6px 8px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    .species-list.grouped { padding-top: 0; }
+
+    /* Family groups: a sticky field-guide heading over each run of species. */
+    .fam-head {
+      position: sticky; top: 0; z-index: 2;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px;
+      margin: 0 -8px 4px; padding: 18px 16px 7px;
+      background: var(--surface); border-bottom: 1px dashed var(--line);
+    }
+    .fam-name { font-size: 12.5px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fam-sci { grid-column: 1; font-family: var(--f-display); font-style: italic; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+    .fam-count { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--f-mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
 
     .species-card {
       display: flex; align-items: center; gap: 12px;
@@ -160,7 +203,7 @@
       .app { flex-direction: column; height: auto; }
       .map-pane { flex: 0 0 auto; height: 46vh; }
       .sidebar { flex: 1 1 auto; border-left: none; border-top: 1px solid var(--line); height: 60vh; }
-      .hdr-stats, .hdr-rule { display: none; }
+      .hdr-rule { display: none; }
       .pg-header { gap: 12px; padding: 0 16px; }
       .pg-header h1 { font-size: 19px; }
       .map-legend { display: none; }
@@ -177,10 +220,6 @@
     <span class="hdr-rule" aria-hidden="true"></span>
     <h1>Birding Log</h1>
     <div class="hdr-right">
-      <div class="hdr-stats">
-        <span><strong id="stat-sp">—</strong> species</span>
-        <span><strong id="stat-rg">—</strong> regions</span>
-      </div>
       <button type="button" class="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>
@@ -203,7 +242,23 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
           <input type="search" id="searchInput" placeholder="Search by common or scientific name" autocomplete="off" aria-label="Search species">
         </label>
-        <div class="side-meta"><span id="listCount">Species</span><span>A–Z</span></div>
+        <div class="filters">
+          <label class="filter">
+            <select id="regionFilter" aria-label="Filter by region"><option value="">All regions</option></select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+          <label class="filter">
+            <select id="familyFilter" aria-label="Filter by family"><option value="">All families</option></select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+        </div>
+        <div class="side-meta">
+          <span class="count-wrap"><span id="listCount">Species</span><button type="button" class="filter-clear" id="filterClear" hidden>Clear</button></span>
+          <span class="view-toggle" role="group" aria-label="Arrange species">
+            <button type="button" class="view-btn" data-view="family" aria-pressed="true">Families</button>
+            <button type="button" class="view-btn" data-view="az" aria-pressed="false">A–Z</button>
+          </span>
+        </div>
       </div>
       <div class="species-list" id="speciesList"></div>
     </aside>
@@ -419,6 +474,243 @@
     {id:"S405763396",name:"Eurasian Magpie",sci:"Pica pica",lat:47.541100,lon:19.045900,loc:"Óbuda Danube",region:"HU"},
   ];
 
+  // eBird/Clements taxonomy for every species above: scientific name -> [taxonomic order, family].
+  // The sidebar groups species by family and lists families in field-guide (taxonomic) order.
+  // A species missing here still shows up, under "Other" at the end of the Families view.
+  const TAXONOMY = {
+    "Anser anser":[276,"Anatidae"],
+    "Anser albifrons":[288,"Anatidae"],
+    "Branta canadensis":[347,"Anatidae"],
+    "Cygnus olor":[382,"Anatidae"],
+    "Spatula discors":[492,"Anatidae"],
+    "Spatula clypeata":[509,"Anatidae"],
+    "Mareca strepera":[513,"Anatidae"],
+    "Anas platyrhynchos":[554,"Anatidae"],
+    "Aythya affinis":[719,"Anatidae"],
+    "Oxyura jamaicensis":[799,"Anatidae"],
+    "Meleagris gallopavo":[1296,"Phasianidae"],
+    "Bonasa umbellus":[1305,"Phasianidae"],
+    "Columba livia":[1875,"Columbidae"],
+    "Columba palumbus":[1909,"Columbidae"],
+    "Streptopelia decaocto":[2055,"Columbidae"],
+    "Zenaida macroura":[2438,"Columbidae"],
+    "Chordeiles acutipennis":[3515,"Caprimulgidae"],
+    "Chaetura pelagica":[3931,"Apodidae"],
+    "Aeronautes saxatalis":[4194,"Apodidae"],
+    "Selasphorus rufus":[4863,"Trochilidae"],
+    "Porzana carolina":[5493,"Rallidae"],
+    "Fulica atra":[5525,"Rallidae"],
+    "Fulica americana":[5538,"Rallidae"],
+    "Recurvirostra americana":[5819,"Recurvirostridae"],
+    "Charadrius vociferus":[5866,"Charadriidae"],
+    "Bartramia longicauda":[6050,"Scolopacidae"],
+    "Numenius hudsonicus":[6052,"Scolopacidae"],
+    "Limosa fedoa":[6092,"Scolopacidae"],
+    "Limnodromus griseus":[6098,"Scolopacidae"],
+    "Limnodromus scolopaceus":[6102,"Scolopacidae"],
+    "Gallinago delicata":[6145,"Scolopacidae"],
+    "Phalaropus tricolor":[6160,"Scolopacidae"],
+    "Actitis macularius":[6167,"Scolopacidae"],
+    "Tringa solitaria":[6170,"Scolopacidae"],
+    "Tringa flavipes":[6186,"Scolopacidae"],
+    "Tringa semipalmata":[6188,"Scolopacidae"],
+    "Tringa melanoleuca":[6195,"Scolopacidae"],
+    "Calidris minutilla":[6267,"Scolopacidae"],
+    "Calidris mauri":[6272,"Scolopacidae"],
+    "Calidris pusilla":[6273,"Scolopacidae"],
+    "Chroicocephalus philadelphia":[6504,"Laridae"],
+    "Chroicocephalus ridibundus":[6516,"Laridae"],
+    "Leucophaeus pipixcan":[6537,"Laridae"],
+    "Ichthyaetus melanocephalus":[6544,"Laridae"],
+    "Larus delawarensis":[6564,"Laridae"],
+    "Larus smithsonianus":[6582,"Laridae"],
+    "Larus californicus":[6639,"Laridae"],
+    "Larus glaucescens":[6644,"Laridae"],
+    "Sternula antillarum":[6749,"Laridae"],
+    "Hydroprogne caspia":[6768,"Laridae"],
+    "Chlidonias niger":[6775,"Laridae"],
+    "Sterna forsteri":[6781,"Laridae"],
+    "Podilymbus podiceps":[6907,"Podicipedidae"],
+    "Podiceps auritus":[6918,"Podicipedidae"],
+    "Podiceps grisegena":[6921,"Podicipedidae"],
+    "Podiceps nigricollis":[6928,"Podicipedidae"],
+    "Aechmophorus occidentalis":[6940,"Podicipedidae"],
+    "Gavia immer":[6987,"Gaviidae"],
+    "Microcarbo pygmaeus":[7442,"Phalacrocoracidae"],
+    "Urile penicillatus":[7444,"Phalacrocoracidae"],
+    "Phalacrocorax carbo":[7452,"Phalacrocoracidae"],
+    "Nannopterum auritum":[7480,"Phalacrocoracidae"],
+    "Botaurus lentiginosus":[7618,"Ardeidae"],
+    "Nyctanassa violacea":[7649,"Ardeidae"],
+    "Egretta thula":[7703,"Ardeidae"],
+    "Ardea alba":[7787,"Ardeidae"],
+    "Ardea herodias":[7811,"Ardeidae"],
+    "Pelecanus erythrorhynchos":[7849,"Pelecanidae"],
+    "Pelecanus occidentalis":[7850,"Pelecanidae"],
+    "Cathartes aura":[7873,"Cathartidae"],
+    "Pandion haliaetus":[7890,"Pandionidae"],
+    "Aquila chrysaetos":[8124,"Accipitridae"],
+    "Astur cooperii":[8337,"Accipitridae"],
+    "Haliaeetus leucocephalus":[8429,"Accipitridae"],
+    "Buteo jamaicensis":[8569,"Accipitridae"],
+    "Sphyrapicus varius":[11197,"Picidae"],
+    "Melanerpes carolinus":[11270,"Picidae"],
+    "Dryobates pubescens":[11477,"Picidae"],
+    "Leuconotopicus villosus":[11504,"Picidae"],
+    "Picus viridis":[11751,"Picidae"],
+    "Dryocopus pileatus":[11840,"Picidae"],
+    "Colaptes auratus":[11980,"Picidae"],
+    "Contopus sordidulus":[17007,"Tyrannidae"],
+    "Contopus virens":[17019,"Tyrannidae"],
+    "Empidonax minimus":[17057,"Tyrannidae"],
+    "Empidonax difficilis":[17069,"Tyrannidae"],
+    "Sayornis nigricans":[17092,"Tyrannidae"],
+    "Sayornis phoebe":[17101,"Tyrannidae"],
+    "Sayornis saya":[17104,"Tyrannidae"],
+    "Myiarchus cinerascens":[17417,"Tyrannidae"],
+    "Tyrannus tyrannus":[17566,"Tyrannidae"],
+    "Vireo gilvus":[19341,"Vireonidae"],
+    "Cyanocitta cristata":[21395,"Corvidae"],
+    "Aphelocoma californica":[21404,"Corvidae"],
+    "Pica pica":[21565,"Corvidae"],
+    "Pica hudsonia":[21574,"Corvidae"],
+    "Corvus frugilegus":[21653,"Corvidae"],
+    "Corvus brachyrhynchos":[21656,"Corvidae"],
+    "Corvus ossifragus":[21669,"Corvidae"],
+    "Corvus corone":[21674,"Corvidae"],
+    "Corvus cornix":[21677,"Corvidae"],
+    "Corvus corax":[21721,"Corvidae"],
+    "Poecile palustris":[22128,"Paridae"],
+    "Poecile atricapillus":[22164,"Paridae"],
+    "Poecile rufescens":[22193,"Paridae"],
+    "Cyanistes caeruleus":[22213,"Paridae"],
+    "Baeolophus bicolor":[22261,"Paridae"],
+    "Parus major":[22276,"Paridae"],
+    "Auriparus flaviceps":[22370,"Remizidae"],
+    "Eremophila alpestris":[22812,"Alaudidae"],
+    "Riparia riparia":[24156,"Hirundinidae"],
+    "Tachycineta bicolor":[24169,"Hirundinidae"],
+    "Tachycineta thalassina":[24179,"Hirundinidae"],
+    "Hirundo rustica":[24292,"Hirundinidae"],
+    "Aegithalos caudatus":[25319,"Aegithalidae"],
+    "Psaltriparus minimus":[25364,"Aegithalidae"],
+    "Corthylio calendula":[26988,"Regulidae"],
+    "Regulus regulus":[27000,"Regulidae"],
+    "Sitta carolinensis":[27033,"Sittidae"],
+    "Sitta canadensis":[27083,"Sittidae"],
+    "Sitta europaea":[27114,"Sittidae"],
+    "Certhia familiaris":[27158,"Certhiidae"],
+    "Certhia americana":[27175,"Certhiidae"],
+    "Certhia brachydactyla":[27193,"Certhiidae"],
+    "Salpinctes obsoletus":[27305,"Troglodytidae"],
+    "Troglodytes aedon":[27347,"Troglodytidae"],
+    "Troglodytes pacificus":[27448,"Troglodytidae"],
+    "Troglodytes hiemalis":[27455,"Troglodytidae"],
+    "Campylorhynchus brunneicapillus":[27569,"Troglodytidae"],
+    "Sturnus vulgaris":[27986,"Sturnidae"],
+    "Dumetella carolinensis":[28176,"Mimidae"],
+    "Toxostoma rufum":[28214,"Mimidae"],
+    "Mimus polyglottos":[28293,"Mimidae"],
+    "Catharus ustulatus":[28502,"Turdidae"],
+    "Catharus guttatus":[28511,"Turdidae"],
+    "Hylocichla mustelina":[28525,"Turdidae"],
+    "Turdus merula":[28678,"Turdidae"],
+    "Turdus migratorius":[28813,"Turdidae"],
+    "Erithacus rubecula":[29444,"Muscicapidae"],
+    "Bombycilla cedrorum":[30109,"Bombycillidae"],
+    "Passer domesticus":[31772,"Passeridae"],
+    "Passer montanus":[31841,"Passeridae"],
+    "Anthus pratensis":[32094,"Motacillidae"],
+    "Fringilla coelebs":[32187,"Fringillidae"],
+    "Fringilla montifringilla":[32214,"Fringillidae"],
+    "Haemorhous mexicanus":[32556,"Fringillidae"],
+    "Chloris chloris":[32582,"Fringillidae"],
+    "Linaria cannabina":[32723,"Fringillidae"],
+    "Carduelis carduelis":[32803,"Fringillidae"],
+    "Spinus psaltria":[32863,"Fringillidae"],
+    "Spinus tristis":[32871,"Fringillidae"],
+    "Spizella passerina":[33243,"Passerellidae"],
+    "Spizella pallida":[33249,"Passerellidae"],
+    "Spizella pusilla":[33255,"Passerellidae"],
+    "Amphispiza bilineata":[33273,"Passerellidae"],
+    "Junco hyemalis":[33379,"Passerellidae"],
+    "Zonotrichia leucophrys":[33441,"Passerellidae"],
+    "Zonotrichia albicollis":[33455,"Passerellidae"],
+    "Pooecetes gramineus":[33471,"Passerellidae"],
+    "Passerculus sandwichensis":[33498,"Passerellidae"],
+    "Melospiza melodia":[33527,"Passerellidae"],
+    "Melospiza georgiana":[33564,"Passerellidae"],
+    "Pipilo maculatus":[33633,"Passerellidae"],
+    "Pipilo erythrophthalmus":[33661,"Passerellidae"],
+    "Xanthocephalus xanthocephalus":[33810,"Icteridae"],
+    "Sturnella neglecta":[33812,"Icteridae"],
+    "Icterus cucullatus":[33930,"Icteridae"],
+    "Icterus galbula":[34011,"Icteridae"],
+    "Agelaius phoeniceus":[34020,"Icteridae"],
+    "Molothrus ater":[34072,"Icteridae"],
+    "Euphagus cyanocephalus":[34089,"Icteridae"],
+    "Quiscalus quiscula":[34091,"Icteridae"],
+    "Quiscalus mexicanus":[34102,"Icteridae"],
+    "Seiurus aurocapilla":[34185,"Parulidae"],
+    "Parkesia noveboracensis":[34192,"Parulidae"],
+    "Leiothlypis peregrina":[34211,"Parulidae"],
+    "Leiothlypis celata":[34212,"Parulidae"],
+    "Geothlypis trichas":[34268,"Parulidae"],
+    "Setophaga aestiva":[34328,"Parulidae"],
+    "Setophaga striata":[34379,"Parulidae"],
+    "Setophaga coronata":[34401,"Parulidae"],
+    "Cardellina pusilla":[34593,"Parulidae"],
+    "Cardinalis cardinalis":[34768,"Cardinalidae"],
+    "Pheucticus melanocephalus":[34814,"Cardinalidae"],
+    "Passerina cyanea":[34862,"Cardinalidae"]
+  };
+  const FAMILY_NAMES = {
+    "Anatidae":"Ducks, Geese, and Waterfowl",
+    "Phasianidae":"Pheasants, Grouse, and Allies",
+    "Columbidae":"Pigeons and Doves",
+    "Caprimulgidae":"Nightjars and Allies",
+    "Apodidae":"Swifts",
+    "Trochilidae":"Hummingbirds",
+    "Rallidae":"Rails, Gallinules, and Coots",
+    "Recurvirostridae":"Stilts and Avocets",
+    "Charadriidae":"Plovers and Lapwings",
+    "Scolopacidae":"Sandpipers and Allies",
+    "Laridae":"Gulls, Terns, and Skimmers",
+    "Podicipedidae":"Grebes",
+    "Gaviidae":"Loons",
+    "Phalacrocoracidae":"Cormorants and Shags",
+    "Ardeidae":"Herons, Egrets, and Bitterns",
+    "Pelecanidae":"Pelicans",
+    "Cathartidae":"New World Vultures",
+    "Pandionidae":"Osprey",
+    "Accipitridae":"Hawks, Eagles, and Kites",
+    "Picidae":"Woodpeckers",
+    "Tyrannidae":"Tyrant Flycatchers",
+    "Vireonidae":"Vireos, Shrike-Babblers, and Erpornis",
+    "Corvidae":"Crows, Jays, and Magpies",
+    "Paridae":"Tits, Chickadees, and Titmice",
+    "Remizidae":"Penduline-Tits",
+    "Alaudidae":"Larks",
+    "Hirundinidae":"Swallows",
+    "Aegithalidae":"Long-tailed Tits",
+    "Regulidae":"Kinglets",
+    "Sittidae":"Nuthatches",
+    "Certhiidae":"Treecreepers",
+    "Troglodytidae":"Wrens",
+    "Sturnidae":"Starlings",
+    "Mimidae":"Mockingbirds and Thrashers",
+    "Turdidae":"Thrushes and Allies",
+    "Muscicapidae":"Old World Flycatchers",
+    "Bombycillidae":"Waxwings",
+    "Passeridae":"Old World Sparrows",
+    "Motacillidae":"Wagtails and Pipits",
+    "Fringillidae":"Finches, Euphonias, and Allies",
+    "Passerellidae":"New World Sparrows",
+    "Icteridae":"Troupials and Allies",
+    "Parulidae":"New World Warblers",
+    "Cardinalidae":"Cardinals and Allies"
+  };
+
   const REGION_COLORS = {
     'US-MA': '#2f6b46',
     'CA-SK': '#4a80a0',
@@ -451,10 +743,12 @@
     speciesMap.get(o.name).obs.push(o);
   });
   const allSpecies = [...speciesMap.values()].sort((a, b) => a.name.localeCompare(b.name));
+  allSpecies.forEach(s => {
+    const t = TAXONOMY[s.sci];
+    s.taxon = t ? t[0] : Infinity;
+    s.family = t ? t[1] : null;
+  });
 
-  // Stats
-  document.getElementById('stat-sp').textContent = allSpecies.length;
-  document.getElementById('stat-rg').textContent = new Set(OBS.map(o => o.region)).size;
 
   // Map
   const map = L.map('map', {zoomControl: true});
@@ -540,6 +834,15 @@
 
   map.fitBounds(markerGroup.getBounds().pad(0.08));
 
+  // Frame whichever pins are currently shown (all of them, or the filtered set).
+  function fitToVisible() {
+    if (!markerGroup.getLayers().length) return;
+    const b = markerGroup.getBounds();
+    const all = markerGroup.getLayers().length === OBS.length;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    map.flyToBounds(b.pad(all ? 0.08 : 0.2), {maxZoom: 12, duration: 0.8, animate: !calm});
+  }
+
   // Hover follows whichever point is nearest the cursor, not just whichever
   // dot happens to be on top — lets you sweep across a tight cluster and
   // have the tooltip switch between overlapping points as you move.
@@ -550,6 +853,7 @@
   function nearestObs(containerPoint) {
     let best = null, bestDist = Infinity;
     Object.entries(markerData).forEach(([id, d]) => {
+      if (!markerGroup.hasLayer(d.marker)) return; // filtered out
       const pt = map.latLngToContainerPoint([d.obs.lat, d.obs.lon]);
       const dist = pt.distanceTo(containerPoint);
       if (dist < bestDist) { bestDist = dist; best = {id, obs: d.obs}; }
@@ -601,13 +905,12 @@
       const regionColor = REGION_COLORS[obs.region] || '#90969d';
       if (obs.name === name) {
         marker.setStyle({fillColor: regionColor, fillOpacity: 1, radius: 9, weight: 2.5, color: markerStroke()});
-        marker.setZIndexOffset(500);
+        marker.bringToFront(); // circle markers are SVG paths: raise the chosen species above its neighbours
       } else {
         marker.setStyle({fillColor: regionColor, fillOpacity: 0.85, radius: 6, weight: 1.5, color: markerStroke()});
-        marker.setZIndexOffset(0);
       }
     });
-    const sel = Object.values(markerData).filter(d => d.obs.name === name).map(d => d.marker);
+    const sel = Object.values(markerData).filter(d => d.obs.name === name && markerGroup.hasLayer(d.marker)).map(d => d.marker);
     if (sel.length) {
       const g = L.featureGroup(sel);
       const b = g.getBounds();
@@ -638,9 +941,8 @@
     activeSpecies = null;
     Object.values(markerData).forEach(({marker, obs}) => {
       marker.setStyle({fillColor: REGION_COLORS[obs.region]||'#90969d', fillOpacity: 0.85, radius: 6, weight: 1.5, color: markerStroke()});
-      marker.setZIndexOffset(0);
     });
-    map.fitBounds(markerGroup.getBounds().pad(0.08));
+    fitToVisible();
     document.getElementById('mapReset').classList.remove('visible');
     document.querySelectorAll('.species-card').forEach(c => c.classList.remove('active'));
   }
@@ -656,61 +958,168 @@
 
   const FEATHER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-4.9-.6-9.6 1.4-12.3 5.4-1.6 2.4-2.2 5.3-1.8 8.2L4 21"/><path d="M6.1 17.4c3.6.2 7-1.3 9.4-4.1 2.3-2.7 3.6-6 4.7-9.5"/><path d="M9.3 13.6h5.2M11.6 9.6h5.6"/></svg>';
 
+  // ---- Region / family filters ----
+  // These narrow both the species list and the map: only sightings in the chosen
+  // region (and of the chosen family) keep their pins, and the map zooms to them.
+  // The search box narrows the list only, so typing never moves the map.
+  let filterRegion = '';
+  let filterFamily = '';
+  const regionFilterEl = document.getElementById('regionFilter');
+  const familyFilterEl = document.getElementById('familyFilter');
+
+  function obsPassesFilters(o) {
+    if (filterRegion && o.region !== filterRegion) return false;
+    if (filterFamily && (speciesMap.get(o.name).family || 'Other') !== filterFamily) return false;
+    return true;
+  }
+  function speciesPassesFilters(s) {
+    return s.obs.some(obsPassesFilters);
+  }
+
+  // Options list every region and family on the log; each count is how many
+  // species it would show given the other dropdown's current choice.
+  const FILTER_REGIONS = [...new Set(OBS.map(o => o.region))];
+  const FILTER_FAMILIES = [...new Set([...allSpecies].sort((a, b) => a.taxon - b.taxon).map(s => s.family || 'Other'))];
+  function fillFilterOptions() {
+    const count = test => allSpecies.filter(s => s.obs.some(test)).length;
+    const famOf = o => speciesMap.get(o.name).family || 'Other';
+    regionFilterEl.innerHTML = `<option value="">All regions</option>` + FILTER_REGIONS.map(r => {
+      const n = count(o => o.region === r && (!filterFamily || famOf(o) === filterFamily));
+      return `<option value="${r}"${n || r === filterRegion ? '' : ' disabled'}>${REGION_LABELS[r] || r} (${n})</option>`;
+    }).join('');
+    familyFilterEl.innerHTML = `<option value="">All families</option>` + FILTER_FAMILIES.map(f => {
+      const n = count(o => famOf(o) === f && (!filterRegion || o.region === filterRegion));
+      return `<option value="${f}"${n || f === filterFamily ? '' : ' disabled'}>${FAMILY_NAMES[f] || 'Other birds'} (${n})</option>`;
+    }).join('');
+    regionFilterEl.value = filterRegion;
+    familyFilterEl.value = filterFamily;
+    regionFilterEl.classList.toggle('on', !!filterRegion);
+    familyFilterEl.classList.toggle('on', !!filterFamily);
+    document.getElementById('filterClear').hidden = !(filterRegion || filterFamily);
+  }
+
+  function applyFilters() {
+    Object.values(markerData).forEach(({marker, obs}) => {
+      const show = obsPassesFilters(obs);
+      if (show && !markerGroup.hasLayer(marker)) markerGroup.addLayer(marker);
+      if (!show && markerGroup.hasLayer(marker)) markerGroup.removeLayer(marker);
+    });
+    hideHoverTooltip();
+    fillFilterOptions();
+    if (activeSpecies && !speciesPassesFilters(speciesMap.get(activeSpecies))) resetAll();
+    else if (!activeSpecies) fitToVisible();
+    buildSpeciesList(document.getElementById('searchInput').value);
+    document.getElementById('speciesList').scrollTop = 0;
+  }
+
+  regionFilterEl.addEventListener('change', () => { filterRegion = regionFilterEl.value; applyFilters(); });
+  familyFilterEl.addEventListener('change', () => { filterFamily = familyFilterEl.value; applyFilters(); });
+  document.getElementById('filterClear').addEventListener('click', () => {
+    filterRegion = ''; filterFamily = '';
+    applyFilters();
+  });
+
+  // Sidebar arrangement: 'family' (grouped, taxonomic order) or 'az'. Remembered per visitor.
+  let listView = 'family';
+  try { if (localStorage.getItem('birdsView') === 'az') listView = 'az'; } catch (e) {}
+
   function buildSpeciesList(filter) {
-    const q = (filter || '').toLowerCase();
+    const q = (filter || '').trim().toLowerCase();
     const list = document.getElementById('speciesList');
     list.innerHTML = '';
-    const filtered = allSpecies.filter(s =>
-      s.name.toLowerCase().includes(q) || s.sci.toLowerCase().includes(q)
-    );
+    // Searching also matches family names, so "warbler" or "Laridae" pulls up the whole group.
+    const filtered = allSpecies.filter(s => speciesPassesFilters(s) && (
+      s.name.toLowerCase().includes(q) || s.sci.toLowerCase().includes(q) ||
+      (s.family && (s.family.toLowerCase().includes(q) || (FAMILY_NAMES[s.family] || '').toLowerCase().includes(q)))
+    ));
     const countEl = document.getElementById('listCount');
-    countEl.textContent = q ? `${filtered.length} of ${allSpecies.length} species` : `${allSpecies.length} species`;
+    const narrowed = q || filterRegion || filterFamily;
+    countEl.textContent = narrowed ? `${filtered.length} of ${allSpecies.length} species` : `${allSpecies.length} species`;
+    list.classList.toggle('grouped', listView === 'family');
     if (!filtered.length) {
       list.innerHTML = '<div class="empty">No species match that search.</div>';
       return;
     }
-    filtered.forEach(s => {
-      const regions = [...new Set(s.obs.map(o => o.region))];
-      const card = document.createElement('div');
-      card.className = 'species-card' + (activeSpecies === s.name ? ' active' : '');
-      card.dataset.name = s.name;
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-
-      let photoEl;
-      if (photoCache.has(s.name)) {
-        photoEl = document.createElement('img');
-        photoEl.className = 'sp-photo';
-        photoEl.src = photoCache.get(s.name);
-        photoEl.alt = s.name;
-      } else {
-        photoEl = document.createElement('div');
-        photoEl.className = 'sp-placeholder';
-        photoEl.innerHTML = FEATHER_SVG;
-      }
-      photoElMap.set(s.name, photoEl);
-
-      const info = document.createElement('div');
-      info.className = 'sp-info';
-      info.innerHTML = `
-        <div class="sp-name">${s.name}</div>
-        <div class="sp-sci">${s.sci}</div>
-        <div class="sp-meta">${regions.map(r => `<span class="sp-region"><i style="background:${REGION_COLORS[r] || '#90969d'}"></i>${REGION_LABELS[r] || r}</span>`).join('')}</div>
-      `;
-      card.appendChild(photoEl);
-      card.appendChild(info);
-      const choose = () => {
-        if (activeSpecies === s.name) resetAll();
-        else selectSpecies(s.name, false);
-      };
-      card.addEventListener('click', choose);
-      card.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); }
-      });
-      list.appendChild(card);
+    if (listView === 'az') {
+      filtered.forEach(s => list.appendChild(makeCard(s)));
+      return;
+    }
+    const groups = new Map();
+    [...filtered].sort((a, b) => a.taxon - b.taxon || a.name.localeCompare(b.name)).forEach(s => {
+      const key = s.family || 'Other';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(s);
+    });
+    groups.forEach((members, fam) => {
+      const section = document.createElement('section');
+      section.className = 'fam';
+      const common = FAMILY_NAMES[fam] || 'Other birds';
+      section.setAttribute('aria-label', common);
+      const head = document.createElement('div');
+      head.className = 'fam-head';
+      head.innerHTML = `<span class="fam-name">${common}</span>` +
+        (fam !== 'Other' ? `<span class="fam-sci">${fam}</span>` : '') +
+        `<span class="fam-count">${members.length}</span>`;
+      section.appendChild(head);
+      members.forEach(s => section.appendChild(makeCard(s)));
+      list.appendChild(section);
     });
   }
 
+  function makeCard(s) {
+    const regions = [...new Set(s.obs.map(o => o.region))];
+    const card = document.createElement('div');
+    card.className = 'species-card' + (activeSpecies === s.name ? ' active' : '');
+    card.dataset.name = s.name;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+
+    let photoEl;
+    if (photoCache.has(s.name)) {
+      photoEl = document.createElement('img');
+      photoEl.className = 'sp-photo';
+      photoEl.src = photoCache.get(s.name);
+      photoEl.alt = s.name;
+    } else {
+      photoEl = document.createElement('div');
+      photoEl.className = 'sp-placeholder';
+      photoEl.innerHTML = FEATHER_SVG;
+    }
+    photoElMap.set(s.name, photoEl);
+
+    const info = document.createElement('div');
+    info.className = 'sp-info';
+    info.innerHTML = `
+      <div class="sp-name">${s.name}</div>
+      <div class="sp-sci">${s.sci}</div>
+      <div class="sp-meta">${regions.map(r => `<span class="sp-region"><i style="background:${REGION_COLORS[r] || '#90969d'}"></i>${REGION_LABELS[r] || r}</span>`).join('')}</div>
+    `;
+    card.appendChild(photoEl);
+    card.appendChild(info);
+    const choose = () => {
+      if (activeSpecies === s.name) resetAll();
+      else selectSpecies(s.name, false);
+    };
+    card.addEventListener('click', choose);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); }
+    });
+    return card;
+  }
+
+  function syncViewButtons() {
+    document.querySelectorAll('.view-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === listView)));
+  }
+  document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => {
+    if (listView === b.dataset.view) return;
+    listView = b.dataset.view;
+    try { localStorage.setItem('birdsView', listView); } catch (e) {}
+    syncViewButtons();
+    buildSpeciesList(document.getElementById('searchInput').value);
+    document.getElementById('speciesList').scrollTop = 0;
+  }));
+  syncViewButtons();
+  fillFilterOptions();
   buildSpeciesList('');
 
   document.getElementById('searchInput').addEventListener('input', function() {
