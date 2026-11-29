@@ -131,20 +131,46 @@
     .count-wrap { display: inline-flex; align-items: center; gap: 8px; }
 
     .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-    .filter { position: relative; min-width: 0; }
-    .filter select {
-      appearance: none; -webkit-appearance: none; width: 100%; height: 32px;
-      padding: 0 28px 0 12px; border: 1px solid var(--line); border-radius: 999px;
-      background: var(--bg); color: var(--muted); font: 12.5px/1 var(--f-body);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+    .side-head { position: relative; z-index: 5; }
+    .dd { position: relative; min-width: 0; }
+    .dd-btn {
+      width: 100%; height: 32px; display: flex; align-items: center; gap: 6px;
+      padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--bg); color: var(--muted); font: 12.5px/1 var(--f-body); cursor: pointer; text-align: left;
       transition: border-color var(--tr), color var(--tr), background-color var(--tr), box-shadow var(--tr);
     }
-    .filter select:hover { border-color: var(--faint); color: var(--fg); }
-    .filter select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    .filter select.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-    .filter select option { color: var(--fg); background: var(--surface); font-weight: 400; }
-    .filter svg { position: absolute; right: 10px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
-    .filter select.on + svg { color: var(--accent); }
+    .dd-btn:hover { border-color: var(--faint); color: var(--fg); }
+    .dd-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .dd-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--fg); }
+    .dd.on .dd-btn { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .dd-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dd-btn svg { width: 13px; height: 13px; flex-shrink: 0; color: var(--faint); transition: transform 0.2s ease; }
+    .dd.on .dd-btn svg { color: var(--accent); }
+    .dd-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+    .dd-panel {
+      position: absolute; top: calc(100% + 6px); left: 0; width: max(100%, 230px); max-height: min(340px, 55vh);
+      overflow-y: auto; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 18px 40px -18px var(--shadow), 0 2px 6px -3px var(--shadow);
+      animation: dd-in 0.16s ease-out;
+    }
+    .dd-right .dd-panel { left: auto; right: 0; width: max(100%, 290px); }
+    @keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .dd-opt {
+      display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 9px;
+      padding: 7px 8px; border-radius: 9px; font-size: 13px; color: var(--fg); cursor: pointer;
+      transition: background-color var(--tr);
+    }
+    .dd-opt.no-dot { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .dd-opt:hover { background: var(--bg); }
+    .dd-opt input { margin: 0; width: 15px; height: 15px; accent-color: var(--accent); cursor: inherit; }
+    .dd-opt i { width: 8px; height: 8px; border-radius: 50%; }
+    .dd-opt .dd-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dd-opt .dd-n { font-family: var(--f-mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+    .dd-opt.off { color: var(--faint); cursor: default; }
+    .dd-opt.off:hover { background: none; }
+    .dd-opt.off i { opacity: 0.45; }
     .filter-clear {
       font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--wing);
       background: none; border: 0; padding: 0; cursor: pointer;
@@ -243,20 +269,20 @@
           <input type="search" id="searchInput" placeholder="Search by common or scientific name" autocomplete="off" aria-label="Search species">
         </label>
         <div class="filters">
-          <label class="filter">
-            <select id="regionFilter" aria-label="Filter by region"><option value="">All regions</option></select>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </label>
-          <label class="filter">
-            <select id="familyFilter" aria-label="Filter by family"><option value="">All families</option></select>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </label>
+          <div class="dd" id="regionDD">
+            <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-controls="regionPanel"><span class="dd-label">All regions</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dd-panel" id="regionPanel" role="group" aria-label="Filter by region" hidden></div>
+          </div>
+          <div class="dd dd-right" id="familyDD">
+            <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-controls="familyPanel"><span class="dd-label">All families</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dd-panel" id="familyPanel" role="group" aria-label="Filter by family" hidden></div>
+          </div>
         </div>
         <div class="side-meta">
           <span class="count-wrap"><span id="listCount">Species</span><button type="button" class="filter-clear" id="filterClear" hidden>Clear</button></span>
           <span class="view-toggle" role="group" aria-label="Arrange species">
-            <button type="button" class="view-btn" data-view="family" aria-pressed="true">Families</button>
-            <button type="button" class="view-btn" data-view="az" aria-pressed="false">A–Z</button>
+            <button type="button" class="view-btn" data-view="az" aria-pressed="true">A–Z</button>
+            <button type="button" class="view-btn" data-view="family" aria-pressed="false">Families</button>
           </span>
         </div>
       </div>
@@ -959,43 +985,97 @@
   const FEATHER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-4.9-.6-9.6 1.4-12.3 5.4-1.6 2.4-2.2 5.3-1.8 8.2L4 21"/><path d="M6.1 17.4c3.6.2 7-1.3 9.4-4.1 2.3-2.7 3.6-6 4.7-9.5"/><path d="M9.3 13.6h5.2M11.6 9.6h5.6"/></svg>';
 
   // ---- Region / family filters ----
-  // These narrow both the species list and the map: only sightings in the chosen
-  // region (and of the chosen family) keep their pins, and the map zooms to them.
-  // The search box narrows the list only, so typing never moves the map.
-  let filterRegion = '';
-  let filterFamily = '';
-  const regionFilterEl = document.getElementById('regionFilter');
-  const familyFilterEl = document.getElementById('familyFilter');
+  // Multi-select dropdowns that narrow both the species list and the map: only
+  // sightings in a chosen region (and of a chosen family) keep their pins, and the
+  // map zooms to them. Within one dropdown, choices combine with OR (Maine or
+  // Hungary); across the two they combine with AND. The search box narrows the
+  // list only, so typing never moves the map.
+  const filterRegions = new Set();
+  const filterFamilies = new Set();
+  const famOf = o => speciesMap.get(o.name).family || 'Other';
 
   function obsPassesFilters(o) {
-    if (filterRegion && o.region !== filterRegion) return false;
-    if (filterFamily && (speciesMap.get(o.name).family || 'Other') !== filterFamily) return false;
+    if (filterRegions.size && !filterRegions.has(o.region)) return false;
+    if (filterFamilies.size && !filterFamilies.has(famOf(o))) return false;
     return true;
   }
   function speciesPassesFilters(s) {
     return s.obs.some(obsPassesFilters);
   }
+  const filtersActive = () => filterRegions.size > 0 || filterFamilies.size > 0;
 
-  // Options list every region and family on the log; each count is how many
-  // species it would show given the other dropdown's current choice.
-  const FILTER_REGIONS = [...new Set(OBS.map(o => o.region))];
-  const FILTER_FAMILIES = [...new Set([...allSpecies].sort((a, b) => a.taxon - b.taxon).map(s => s.family || 'Other'))];
-  function fillFilterOptions() {
-    const count = test => allSpecies.filter(s => s.obs.some(test)).length;
-    const famOf = o => speciesMap.get(o.name).family || 'Other';
-    regionFilterEl.innerHTML = `<option value="">All regions</option>` + FILTER_REGIONS.map(r => {
-      const n = count(o => o.region === r && (!filterFamily || famOf(o) === filterFamily));
-      return `<option value="${r}"${n || r === filterRegion ? '' : ' disabled'}>${REGION_LABELS[r] || r} (${n})</option>`;
-    }).join('');
-    familyFilterEl.innerHTML = `<option value="">All families</option>` + FILTER_FAMILIES.map(f => {
-      const n = count(o => famOf(o) === f && (!filterRegion || o.region === filterRegion));
-      return `<option value="${f}"${n || f === filterFamily ? '' : ' disabled'}>${FAMILY_NAMES[f] || 'Other birds'} (${n})</option>`;
-    }).join('');
-    regionFilterEl.value = filterRegion;
-    familyFilterEl.value = filterFamily;
-    regionFilterEl.classList.toggle('on', !!filterRegion);
-    familyFilterEl.classList.toggle('on', !!filterFamily);
-    document.getElementById('filterClear').hidden = !(filterRegion || filterFamily);
+  const DROPDOWNS = {
+    region: {
+      el: document.getElementById('regionDD'), set: filterRegions,
+      values: [...new Set(OBS.map(o => o.region))],
+      label: v => REGION_LABELS[v] || v, dot: v => REGION_COLORS[v] || '#90969d',
+      all: 'All regions', plural: 'regions',
+      // species this option would show, given the other dropdown's choices
+      count: v => allSpecies.filter(s => s.obs.some(o => o.region === v && (!filterFamilies.size || filterFamilies.has(famOf(o))))).length
+    },
+    family: {
+      el: document.getElementById('familyDD'), set: filterFamilies,
+      values: [...new Set([...allSpecies].sort((a, b) => a.taxon - b.taxon).map(s => s.family || 'Other'))],
+      label: v => FAMILY_NAMES[v] || 'Other birds', dot: null,
+      all: 'All families', plural: 'families',
+      count: v => allSpecies.filter(s => s.obs.some(o => famOf(o) === v && (!filterRegions.size || filterRegions.has(o.region)))).length
+    }
+  };
+
+  // Build each panel's checkboxes once; later updates only change counts and states,
+  // so focus stays put while someone ticks several boxes in a row.
+  Object.values(DROPDOWNS).forEach(dd => {
+    const panel = dd.el.querySelector('.dd-panel');
+    dd.rows = new Map();
+    dd.values.forEach(v => {
+      const row = document.createElement('label');
+      row.className = 'dd-opt' + (dd.dot ? '' : ' no-dot');
+      row.innerHTML = `<input type="checkbox" value="${v}">` +
+        (dd.dot ? `<i style="background:${dd.dot(v)}"></i>` : '') +
+        `<span class="dd-name">${dd.label(v)}</span><span class="dd-n"></span>`;
+      const box = row.querySelector('input');
+      box.addEventListener('change', () => {
+        box.checked ? dd.set.add(v) : dd.set.delete(v);
+        applyFilters();
+      });
+      dd.rows.set(v, row);
+      panel.appendChild(row);
+    });
+    const btn = dd.el.querySelector('.dd-btn');
+    btn.addEventListener('click', () => toggleDropdown(dd, panel.hidden));
+  });
+
+  function toggleDropdown(dd, open) {
+    Object.values(DROPDOWNS).forEach(other => {
+      const show = other === dd && open;
+      other.el.querySelector('.dd-panel').hidden = !show;
+      other.el.querySelector('.dd-btn').setAttribute('aria-expanded', String(show));
+    });
+  }
+  const closeDropdowns = () => toggleDropdown(null, false);
+  document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeDropdowns(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = Object.values(DROPDOWNS).find(dd => !dd.el.querySelector('.dd-panel').hidden);
+    if (open) { closeDropdowns(); open.el.querySelector('.dd-btn').focus(); }
+  });
+
+  function syncFilterControls() {
+    Object.values(DROPDOWNS).forEach(dd => {
+      dd.rows.forEach((row, v) => {
+        const n = dd.count(v);
+        const checked = dd.set.has(v);
+        row.querySelector('.dd-n').textContent = n;
+        row.querySelector('input').checked = checked;
+        row.querySelector('input').disabled = !n && !checked;
+        row.classList.toggle('off', !n && !checked);
+      });
+      const picked = [...dd.set];
+      dd.el.querySelector('.dd-label').textContent =
+        !picked.length ? dd.all : picked.length === 1 ? dd.label(picked[0]) : `${picked.length} ${dd.plural}`;
+      dd.el.classList.toggle('on', picked.length > 0);
+    });
+    document.getElementById('filterClear').hidden = !filtersActive();
   }
 
   function applyFilters() {
@@ -1005,23 +1085,22 @@
       if (!show && markerGroup.hasLayer(marker)) markerGroup.removeLayer(marker);
     });
     hideHoverTooltip();
-    fillFilterOptions();
+    syncFilterControls();
     if (activeSpecies && !speciesPassesFilters(speciesMap.get(activeSpecies))) resetAll();
     else if (!activeSpecies) fitToVisible();
     buildSpeciesList(document.getElementById('searchInput').value);
     document.getElementById('speciesList').scrollTop = 0;
   }
 
-  regionFilterEl.addEventListener('change', () => { filterRegion = regionFilterEl.value; applyFilters(); });
-  familyFilterEl.addEventListener('change', () => { filterFamily = familyFilterEl.value; applyFilters(); });
   document.getElementById('filterClear').addEventListener('click', () => {
-    filterRegion = ''; filterFamily = '';
+    filterRegions.clear(); filterFamilies.clear();
+    closeDropdowns();
     applyFilters();
   });
 
-  // Sidebar arrangement: 'family' (grouped, taxonomic order) or 'az'. Remembered per visitor.
-  let listView = 'family';
-  try { if (localStorage.getItem('birdsView') === 'az') listView = 'az'; } catch (e) {}
+  // Sidebar arrangement: 'az' (default) or 'family' (grouped, taxonomic order). Remembered per visitor.
+  let listView = 'az';
+  try { if (localStorage.getItem('birdsListView') === 'family') listView = 'family'; } catch (e) {}
 
   function buildSpeciesList(filter) {
     const q = (filter || '').trim().toLowerCase();
@@ -1033,7 +1112,7 @@
       (s.family && (s.family.toLowerCase().includes(q) || (FAMILY_NAMES[s.family] || '').toLowerCase().includes(q)))
     ));
     const countEl = document.getElementById('listCount');
-    const narrowed = q || filterRegion || filterFamily;
+    const narrowed = q || filtersActive();
     countEl.textContent = narrowed ? `${filtered.length} of ${allSpecies.length} species` : `${allSpecies.length} species`;
     list.classList.toggle('grouped', listView === 'family');
     if (!filtered.length) {
@@ -1113,13 +1192,13 @@
   document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => {
     if (listView === b.dataset.view) return;
     listView = b.dataset.view;
-    try { localStorage.setItem('birdsView', listView); } catch (e) {}
+    try { localStorage.setItem('birdsListView', listView); } catch (e) {}
     syncViewButtons();
     buildSpeciesList(document.getElementById('searchInput').value);
     document.getElementById('speciesList').scrollTop = 0;
   }));
   syncViewButtons();
-  fillFilterOptions();
+  syncFilterControls();
   buildSpeciesList('');
 
   document.getElementById('searchInput').addEventListener('input', function() {
