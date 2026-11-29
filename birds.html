@@ -861,12 +861,15 @@
   map.fitBounds(markerGroup.getBounds().pad(0.08));
 
   // Frame whichever pins are currently shown (all of them, or the filtered set).
+  const FILTER_MAX_ZOOM = 7; // roughly a state or small country
   function fitToVisible() {
     if (!markerGroup.getLayers().length) return;
     const b = markerGroup.getBounds();
     const all = markerGroup.getLayers().length === OBS.length;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    map.flyToBounds(b.pad(all ? 0.08 : 0.2), {maxZoom: 12, duration: 0.8, animate: !calm});
+    // Cap the zoom so a filter that leaves one bird (or one tight cluster) still
+    // shows the surrounding region, rather than diving into a single dot.
+    map.flyToBounds(b.pad(all ? 0.08 : 0.2), {maxZoom: FILTER_MAX_ZOOM, duration: 0.8, animate: !calm});
   }
 
   // Hover follows whichever point is nearest the cursor, not just whichever

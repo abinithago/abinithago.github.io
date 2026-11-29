@@ -93,8 +93,6 @@
     .panel.is-entering { animation: panelIn 0.35s ease both; }
     @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-    .year { font-family: var(--f-note); font-size: calc(12px * var(--note-scale)); font-weight: 500; color: var(--wing); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
-    .pub-year + .pub-year { margin-top: 26px; }
     .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
     .card { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; transition: border-color 0.2s, transform 0.2s; }
     .card:hover { border-color: var(--accent); transform: translateY(-2px); }
@@ -211,7 +209,9 @@
           <aside class="news">
             <h2 class="label">News</h2>
             <ol class="news-list">
+              <li><time>Nov 2026</time><span>Our <a href="https://arxiv.org/abs/2611.34839" target="_blank" rel="noopener">paper</a> on steering diffusion models adaptively is up on arXiv!</span></li>
               <li><time>Sep 2026</time><span>Two papers accepted @ NeurIPS 2026!</span></li>
+              <li><time>Aug 2026</time><span>Excited to serve as Outreach Subchair for <a href="https://ml4h.ahli.cc/" target="_blank" rel="noopener">ML4H 2026</a>!</span></li>
               <li><time>Aug 2026</time><span>Sense and Sensitivity is accepted to Findings of EMNLP 2026! Check out the <a href="https://arxiv.org/abs/2609.38600" target="_blank" rel="noopener">paper</a> and <a href="https://github.com/abinithago/Sen2Med" target="_blank" rel="noopener">dataset</a>.</span></li>
               <li><time>July 2026</time><span>Invited talk @ <a href="https://rbcborealis.com/" target="_blank" rel="noopener">Borealis AI</a>!</span></li>
               <li><time>Apr 2026</time><span>Trace Inversion is accepted @ ACL Main Conference!</span></li>
@@ -244,9 +244,16 @@
         </div>
 
         <div class="panel" id="pubs-selected" role="tabpanel" aria-labelledby="tab-selected">
-          <div class="pub-year">
-            <h3 class="year">2026</h3>
-            <ul class="cards">
+          <ul class="cards">
+              <li class="card">
+                <figure class="plate"><img src="assets/files/thumbs/trailmix.jpg" alt="TrailMix overview figure comparing Best-of-N, FK steering and TrailMix" loading="lazy" /></figure>
+                <div>
+                  <h4 class="pub-title">Diffusion Steering via Adaptive Reward Estimation and Resampling</h4>
+                  <p class="authors"><b>Abinitha Gourabathina</b>, Sana Tonekaboni, Marzyeh Ghassemi, and Akbar Rafiey</p>
+                  <div class="meta"><span class="venue">Preprint, 2026</span>
+                    <span class="pub-links"><a href="https://arxiv.org/abs/2611.34839" target="_blank" rel="noopener">Paper</a></span></div>
+                </div>
+              </li>
               <li class="card">
                 <figure class="plate"><img src="assets/files/thumbs/leia.jpg" alt="LEIA decision boundary figure" loading="lazy" /></figure>
                 <div>
@@ -274,11 +281,6 @@
                     <span class="pub-links"><a href="https://arxiv.org/abs/2604.02230" target="_blank" rel="noopener">Paper</a><a href="https://github.com/abinithago/trace-inversion" target="_blank" rel="noopener">Code</a></span></div>
                 </div>
               </li>
-            </ul>
-          </div>
-          <div class="pub-year">
-            <h3 class="year">2025</h3>
-            <ul class="cards">
               <li class="card">
                 <figure class="plate"><img src="assets/files/thumbs/medium.jpg" alt="Perturbation pipeline figure" loading="lazy" /></figure>
                 <div>
@@ -288,14 +290,22 @@
                     <span class="pub-links"><a href="https://dl.acm.org/doi/10.1145/3715275.3732121" target="_blank" rel="noopener">Paper</a><a href="https://github.com/abinithago/medium-is-message" target="_blank" rel="noopener">Code</a></span></div>
                 </div>
               </li>
-            </ul>
-          </div>
+          </ul>
         </div>
 
         <div class="panel" id="pubs-all" role="tabpanel" aria-labelledby="tab-all" hidden>
           <ol class="pub-list">
             <li>
               <span class="yr">2026</span>
+              <div>
+                <h4 class="pub-title">Diffusion Steering via Adaptive Reward Estimation and Resampling</h4>
+                <p class="authors"><b>Abinitha Gourabathina</b>, Sana Tonekaboni, Marzyeh Ghassemi, and Akbar Rafiey</p>
+                <div class="meta"><span class="venue">Preprint, 2026</span>
+                  <span class="pub-links"><a href="https://arxiv.org/abs/2611.34839" target="_blank" rel="noopener">Paper</a></span></div>
+              </div>
+            </li>
+            <li>
+              <span class="yr"></span>
               <div>
                 <h4 class="pub-title">Rank-Constrained Adaptation for Reliable Real-World Performance</h4>
                 <p class="authors"><b>Abinitha Gourabathina</b>, Hyewon Jeong, Teya Bergamaschi, Marzyeh Ghassemi, and Collin Stultz</p>
